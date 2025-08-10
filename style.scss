@@ -1,0 +1,506 @@
+// Sass : Syntactically Awesome Style Sheets => a CSS preprocessor make 
+//CSS easier to write and maintain coding 
+//Sass is a CSS preprocessor, which means it's a program that lets you generate CSS from it's own unique syntax.
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// 1. import : imports a Sass file into another Sass file. 
+// syntax : @import "filename"; // filename can be a relative path or a URL. 
+// @import 'Sass/Layouts/global-rules';
+//2.use : same as import but it doesn't create a new file. 
+// @use './Sass/Layouts/global-rules'
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+// 3. variables : variables are used to store information that you can re-use later.
+// syntax : $variable-name: value; //ex.:  $primary-color: #3498db;
+@use './Sass-Files/Layouts/global-rules' as *;
+
+// global variables
+$alt-color : green;
+
+.header {
+    background-color: $alt-color;
+}
+
+.footer {
+    //local variables
+    $alt-color : blue !global; // !global : to change the local tov global variable
+    background-color: $alt-color;
+}
+
+.h1 {
+    color: $alt-color;
+}
+
+p{
+    font-family: $main-font-family;
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+// 4. nesting : nesting is a way to write CSS selectors that are inside other selectors.
+// syntax : selector {
+//     selector {
+//         property: value;
+//     }
+// }
+.parent {
+    color: red;
+    .child {
+        color: blue;
+    }
+    .grandchild {
+            color: green;
+        }
+}
+
+.parent-one , .parent-two {
+    padding: 20px;
+    .child {
+        padding: 10px;
+    }
+}
+
+// .parent > .child {}
+.parent  {
+    > .child {
+        padding: 10px;
+    }
+    + .test {
+        font-weight: bold;
+    }
+}
+
+.box {
+    > {
+        .child {
+            columns: 2;
+        }
+
+        .element-two {
+            color: green;
+        }
+    }
+    &.red {
+        color: red;
+    } //& : parent selector => means parent class .parent.red
+    &:hover {
+        color: blue;
+    }
+    :not(&) {
+        color: yellow;
+    }
+    [dir="rtl"] & {
+        direction: rtl;
+    }
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+/// 5.property declaration : property declaration is a way to define a property and its value.
+/// syntax : property: {
+/// value;
+/// }
+/////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// 6.placeholder : placeholder is a way to define a selector that can be used in other selectors.
+/// syntax : %placeholder-name {
+/// property: value;
+/// }
+.element {
+    font-size: 20px;
+    font : {
+        size: 20px;
+        weight: bold;
+        family: Arial;
+    }
+    padding: 10px;
+    margin: auto {
+        top: 10px;
+        bottom: 10px;
+    };
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+/// 6.placeholder
+.main-box {
+    background-color: white;
+    padding: 20px;
+    border: 1px solid black;
+}
+//or 
+//placeholder
+%main-box {
+    background-color: white;
+    padding: 20px;
+    border: 1px solid black;
+    margin: 20px
+}
+
+.ads {
+    @extend .main-box;
+    @extend %main-box;
+    color: red;
+}
+
+.articles {
+    @extend .main-box;
+    @extend %main-box;
+    color: blue;
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+/// 7.control flow : control flow is a way to control the flow of your code. => if, else
+/// syntax : @if (condition) {
+/// property: value;
+/// } @else {
+/// property: value;
+/// }
+$theme : 'light';
+
+.page {
+    @if $theme == 'light' {
+        background-color: white;
+        color: #444;
+    } @else {
+        background-color: #444;
+        color: white;
+    }
+}
+
+$rounded : true;
+
+.box {
+    @extend %main-box;
+    border-radius: if($rounded , 6px , null);
+}
+
+//example on if
+$direction : 'top';
+
+.arrow-div {
+    @extend %main-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width:300px;
+    height: 300px;
+    position: relative;
+    margin: 50px  auto;
+    &::before {
+        content: '';
+        position: absolute;
+        @if ($direction == 'top') {
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 20px solid transparent;
+            border-bottom-color: red;
+        } @else if ($direction == 'right') {
+            right: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 20px solid transparent;
+            border-left-color: red;
+        } @else if ($direction == 'bottom') {
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 20px solid transparent;
+            border-top-color: red;
+        } @else if ($direction == 'left') {
+            left: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 20px solid transparent;
+            border-right-color: red;
+        } @else {
+            @error 'This direction #{$direction} is not found';
+        }
+    }
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+/// 8.Interpolation : interpolation is a way to insert a variable into a string.
+/// syntax : #{variable-name}
+/// ex.: $color: red;
+/// .class {
+/// color: #{color};
+//}
+$company : 'google';
+$position : 'left';
+
+// .ad-google {
+.ad-#{$company}-#{unique-id()} {
+    font-size: 20px;
+    background-color: url('/images/#{$company}.png');
+    #{$position}: 20px;
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+/// 9.Comments : Comments are used to add notes to your code.
+/// syntax : // comment
+/// syntax : /* comment */
+/// // Documentation comments : Documentation comments are used to document your code.
+// syntax : /// comment
+/*This comment will be shown in Css But not in compressed mode*/
+/*This comment contains interpolation : #{$company}*/
+/*! This comment will be shown in Css and in compressed mode*/
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// /////////////////////////////////////////////*/
+///10.Mixins : Mixins are a way to define a set of CSS properties that can be reused in multiple places. => same as functions in javascript
+/// syntax : @mixin mixin-name {
+/// property: value;
+/// }
+/// @include : include is a way to include a mixin in your code.
+/// syntax : @include mixin-name;
+@mixin list-reset {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+@mixin circle($size, $color) {
+    width: $size;
+    height: $size;
+    border-radius: 50%;
+    background-color: $color;
+}
+
+@mixin center-circle-80 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    @include circle(80px, red);
+}
+
+div {
+    @include list-disc
+}
+
+ul.links {
+    @include list-reset
+}
+
+.circle-100 {
+    @include circle(100px, red);
+}
+
+.center-circle-80 {
+    @include center-circle-80
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////////// */
+/// 11.loops : loops are a way to repeat a set of code multiple times.
+/// syntax of for loop : @for $i from <start> through <end> {
+/// property: value; 
+/// }
+/// through : include the end value
+/// to : exclude the end value
+
+//A.for-loop
+@for $i from 1 through 10 {
+    .class-#{$i} {
+        width: 100px * $i;
+    }
+}
+
+$dimensions: 0;
+
+@for $i from 1 through 10 {
+    .circle-#{100+$dimensions} {
+        width: 100px * $i;
+        height: 100px * $i;
+        border-radius: 50%;
+        background-color: red;
+    }
+    $dimensions: $dimensions + 100;
+}
+/* /////////////////////////////////////////////////////////////////////////////////// */
+//12.Each loop : Each loop is a way to repeat a set of code multiple times.
+//syntax : @each $var in <list> {
+//property: value;
+//}
+
+$themes : green , violet, red, blue; //=> list of colors
+
+@each $theme in $themes {
+    .theme-#{$theme} {
+        .product{
+            background-color: $theme;
+        }
+        .product-title {
+            color: $theme;
+        }
+    }
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+//13.Map : Map is a way to store a list of key-value pairs.
+//syntax : $map-name: (key1: value1, key2: value2, key3: value3);
+//syntax : map-get($map, $key);
+
+$socials : (
+    'facebook': #3b5998, 
+    'twitter': #1da1f2, 
+    'instagram': #c13584);
+
+$color-facebook : map-get($socials, 'facebook');
+
+    @each $social, $color in $socials {
+        .icon-#{$social} {
+            background-color: $color-facebook ;
+        }
+        .icon-#{$social}:hover {
+                background-color: darken($color, 10%);
+            }
+    }
+
+$classes : ("one" 20px red, "two" 30px blue, "three" 40px green);
+@each $class, $size, $color in $classes {
+    .#{$class} {
+        font-size: $size;
+        width: $size;
+        height: $size;
+        background-color: $color;
+        padding: $size / 2;
+    }
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+//14 .while loop : While loop is a way to repeat a set of code multiple times.
+//syntax : @while <condition> {
+//property: value;
+//}
+$start : 1;
+
+@while $start <=10 {
+    .width-#{$start*100}{
+        width: $start *100px;
+        height:($start *100px) /2;
+    }
+    $start: $start + 1;
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+// Create Grid System : Grid System is a way to create a responsive layout.
+//syntax : @mixin grid($columns, $gap) {
+//display: grid;
+//grid-template-columns: repeat($columns, 1fr);
+//grid-gap: $gap;
+//}
+$grid-columns : 12;
+
+@for $i from 1 through $grid-columns {
+    .col-#{$i} {
+        width: percentage($i / $grid-columns);
+    }
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+//15.functions : Functions are a way to define a set of code that can be reused multiple times.
+//syntax : @function function-name($param1, $param2, $param3) {
+//return $param1 + $param2 + $param3;
+//}
+
+///Funnction to calculate half of a width
+/// @param {$width} : width of the element
+/// @return {number} : half of the width
+@function calculate-half-width($width) {
+    @return $width / 2;
+}
+
+@function calculate($sizes...){ // => $sizes is a list of arguments passed to the function // ... => is a way to pass a list of arguments to a function
+    $total: 0;
+    @each $size in $sizes {
+        $total: $total + $size;
+    }
+    @return $total;
+}
+
+$width: 100px;
+.element {
+    width: $width;
+    height: calculate-half-width($width);
+    top: calculate(100px, 200px, 300px);
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+//16. Mixin with content : Mixin with content is a way to define a mixin that can be used in other selectors.
+//syntax : @mixin mixin-name($param1, $param2, $param3) {
+//content: $param1;
+//}
+.black-overlay {
+    @include overlay(black, 0.5);
+}
+
+// @-webkit-keyframes fade-in {
+//     0% {
+//         opacity: 0;
+//     }
+//     100% {
+//         opacity: 1;
+//     }
+// }
+// relative to
+@mixin KeyF($name){
+    @keyframes #{$name} {
+        // 0% {
+        //     opacity: 0;
+        // }
+
+        // 100% {
+        //     opacity: 1;
+        // }
+        @content;
+    }
+}
+
+@include KeyF(fade-in){
+    0% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+};
+
+@include KeyF(go-up){
+    0% {
+        transform: translateY(100px);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+// Media Queries + Mixin + if condition 
+@mixin breakpoints($point) {
+    @if $point == 'modile'{
+        @media (max-width: 767px) {
+            @content;
+        }
+    } @else if $point == 'small' {
+        @media (min-width: 768px) and (max-width: 991px) {
+            @content;
+        }
+    } @else if $point == 'medium' {
+        @media (min-width: 992px) and (max-width: 1199px) {
+            @content;
+        }
+    } @else if $point == 'large' {
+        @media (min-width: 1200px) {
+            @content;
+        }
+    }
+}
+
+@include breakpoints('modile') {
+    .container {
+        width: 100%;
+    }
+}
+
+@include breakpoints('small') {
+    .container {
+        width: 750px;
+    }
+}
+
+@include breakpoints('medium') {
+    .container {
+        width: 970px;
+    }
+}
+
+@include breakpoints('large') {
+    .container {
+        width: 1170px;
+        margin: 0 auto;
+    }
+}
+/* ////////////////////////////////////////////////////////////////////////////////////////////////////// */
+/*                                                         The End                                       */
